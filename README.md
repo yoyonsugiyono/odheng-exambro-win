@@ -1,4 +1,4 @@
-# ODHÈNG ExamBro Windows v1.1 (.EXE via GitHub Actions)
+# ODHÈNG ExamBro Windows v1.2 (.EXE via GitHub Actions)
 
 Aplikasi Exam Browser resmi untuk **Windows 10 / Windows 11 (64-bit)** bagi ekosistem **ODHÈNG CBT** (`https://odheng.pages.dev/`) tanpa perlu menginstal Visual Studio.
 
@@ -9,7 +9,7 @@ Aplikasi Exam Browser resmi untuk **Windows 10 / Windows 11 (64-bit)** bagi ekos
 - **Mode Kiosk Layar Penuh:** Menutupi taskbar Windows dan selalu di depan (*Always on Top*).
 - **Anti-Screenshot & Anti-Screen Recording:** Memanfaatkan Win32 `SetWindowDisplayAffinity` (layar tampil hitam saat dicoba *PrintScreen*, *Snipping Tool*, atau OBS).
 - **Blokir Pintasan Berbahaya:** Menonaktifkan `Alt+Tab`, `Alt+F4`, tombol `Windows`, `F12`, klik kanan, serta memblokir tautan di luar domain ODHÈNG & Firebase.
-- **Keluar Khusus Pengawas:** Tekan **`Ctrl + Shift + Q`** lalu masukkan **PIN Pengawas** (bawaan: `ODH123`).
+- **Keluar Khusus Pengawas:** Klik tombol **`Keluar (PIN)`** di pojok kanan atas atau tekan **`Ctrl + Shift + Q`**, lalu masukkan **PIN Pengawas** (bawaan: `ODH123`).
 
 ## Cara Build .EXE di GitHub (Gratis)
 1. Buat repositori baru di GitHub (misal `odheng-exambro-win`).
