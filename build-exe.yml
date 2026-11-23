@@ -1,0 +1,36 @@
+name: Build ODHENG ExamBro Windows EXE
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore & Publish Standalone EXE (win-x64)
+        run: >
+          dotnet publish ODHENG-ExamBro.csproj
+          -c Release
+          -r win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -o publish-out
+
+      - name: Upload ODHENG-ExamBro.exe Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ODHENG-ExamBro-Windows-EXE
+          path: publish-out/ODHENG-ExamBro.exe
+          if-no-files-found: error
