@@ -74,6 +74,7 @@ public sealed class MainForm : Form
     private static extern short GetAsyncKeyState(int vKey);
 
     private readonly WebView2 _webView;
+    private readonly Panel _topBar;
     private readonly Panel _splashPanel;
     private readonly Panel _offlinePanel;
     private readonly Label _offlineDescLabel;
@@ -98,11 +99,14 @@ public sealed class MainForm : Form
             DefaultBackgroundColor = Color.FromArgb(15, 23, 42)
         };
 
+        _topBar = BuildTopKioskBar();
         _splashPanel = BuildSplashPanel();
         (_offlinePanel, _offlineDescLabel) = BuildOfflinePanel();
         _offlinePanel.Visible = false;
 
+        // Urutan Dock WinForms: Fill dulu, lalu Top agar Top Bar selalu terlihat di atas WebView2
         Controls.Add(_webView);
+        Controls.Add(_topBar);
         Controls.Add(_offlinePanel);
         Controls.Add(_splashPanel);
 
@@ -113,6 +117,89 @@ public sealed class MainForm : Form
         Load += MainForm_Load;
         FormClosing += MainForm_FormClosing;
         FormClosed += MainForm_FormClosed;
+    }
+
+    private Panel BuildTopKioskBar()
+    {
+        var bar = new Panel
+        {
+            Dock = DockStyle.Top,
+            Height = 36,
+            BackColor = Color.FromArgb(15, 23, 42),
+            Padding = new Padding(12, 4, 10, 4)
+        };
+
+        var lblBrand = new Label
+        {
+            Text = "ODHÈNG ExamBro v1.2  •  Mode Ujian Aman",
+            ForeColor = Color.FromArgb(251, 191, 36),
+            Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+            Dock = DockStyle.Left,
+            AutoSize = true,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Padding = new Padding(0, 4, 0, 0)
+        };
+
+        var rightPanel = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Right,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            AutoSize = true,
+            BackColor = Color.Transparent
+        };
+
+        var btnReload = new Button
+        {
+            Text = "Muat Ulang",
+            BackColor = Color.FromArgb(30, 41, 59),
+            ForeColor = Color.FromArgb(226, 232, 240),
+            FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
+            Height = 26,
+            Width = 92,
+            Margin = new Padding(0, 1, 8, 0),
+            Cursor = Cursors.Hand
+        };
+        btnReload.FlatAppearance.BorderColor = Color.FromArgb(71, 85, 105);
+        btnReload.FlatAppearance.BorderSize = 1;
+        btnReload.Click += (_, _) =>
+        {
+            if (_webView.CoreWebView2 != null)
+            {
+                _webView.CoreWebView2.Reload();
+            }
+        };
+
+        var btnExit = new Button
+        {
+            Text = "Keluar (PIN)",
+            BackColor = Color.FromArgb(153, 27, 27),
+            ForeColor = Color.White,
+            FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
+            Height = 26,
+            Width = 96,
+            Margin = new Padding(0, 1, 0, 0),
+            Cursor = Cursors.Hand
+        };
+        btnExit.FlatAppearance.BorderSize = 0;
+        btnExit.Click += (_, _) => ShowExitPinDialog();
+
+        rightPanel.Controls.Add(btnReload);
+        rightPanel.Controls.Add(btnExit);
+
+        var bottomBorder = new Panel
+        {
+            Dock = DockStyle.Bottom,
+            Height = 2,
+            BackColor = Color.FromArgb(217, 119, 6)
+        };
+
+        bar.Controls.Add(lblBrand);
+        bar.Controls.Add(rightPanel);
+        bar.Controls.Add(bottomBorder);
+        return bar;
     }
 
     private Panel BuildSplashPanel()
@@ -358,7 +445,7 @@ public sealed class MainForm : Form
             settings.IsStatusBarEnabled = false;
             settings.IsZoomControlEnabled = false;
             settings.AreBrowserAcceleratorKeysEnabled = false;
-            settings.UserAgent = $"{settings.UserAgent} ODHENG-ExamBro/1.1";
+            settings.UserAgent = $"{settings.UserAgent} ODHENG-ExamBro/1.2";
 
             _webView.CoreWebView2.NewWindowRequested += (_, args) =>
             {
