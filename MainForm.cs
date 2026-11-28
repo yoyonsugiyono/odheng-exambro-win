@@ -131,7 +131,7 @@ public sealed class MainForm : Form
 
         var lblBrand = new Label
         {
-            Text = "ODHÈNG ExamBro v1.2  •  Mode Ujian Aman",
+            Text = "ODHÈNG ExamBro v1.3  •  Mode Ujian Aman",
             ForeColor = Color.FromArgb(251, 191, 36),
             Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
             Dock = DockStyle.Left,
@@ -445,10 +445,31 @@ public sealed class MainForm : Form
             settings.IsStatusBarEnabled = false;
             settings.IsZoomControlEnabled = false;
             settings.AreBrowserAcceleratorKeysEnabled = false;
-            settings.UserAgent = $"{settings.UserAgent} ODHENG-ExamBro/1.2";
+            settings.UserAgent = $"{settings.UserAgent} ODHENG-ExamBro/1.3";
 
             _webView.CoreWebView2.NewWindowRequested += (_, args) =>
             {
+                args.Handled = true;
+            };
+
+            // Izinkan mikrofon otomatis untuk soal Respon Audio khusus domain resmi
+            _webView.CoreWebView2.PermissionRequested += (_, args) =>
+            {
+                bool isAllowedOrigin = false;
+                if (Uri.TryCreate(args.Uri, UriKind.Absolute, out var permUri))
+                {
+                    string host = permUri.Host.ToLowerInvariant();
+                    isAllowedOrigin = ALLOWED_HOSTS.Any(h => host == h || host.EndsWith("." + h, StringComparison.OrdinalIgnoreCase));
+                }
+
+                if (isAllowedOrigin && args.PermissionKind == CoreWebView2PermissionKind.Microphone)
+                {
+                    args.State = CoreWebView2PermissionState.Allow;
+                }
+                else
+                {
+                    args.State = CoreWebView2PermissionState.Deny;
+                }
                 args.Handled = true;
             };
 
